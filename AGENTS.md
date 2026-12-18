@@ -15,12 +15,9 @@ validation tools. Keep compatibility with both Claude Code and Codex users.
 - `reports/`: research outputs. Do not rewrite unrelated reports while changing
   tooling or skills.
 - `scripts/sync-codex-skills.py`: regenerates Codex skills from `skills/*.md`.
-- `scripts/install-codex-skills.sh` / `scripts/install-codex-skills.bat`:
-  installs Codex skills locally.
-- `scripts/install-codex-prompts.sh` / `scripts/install-codex-prompts.bat`:
-  installs generated Codex slash prompts locally.
-- `scripts/install-claude-commands.sh` / `scripts/install-claude-commands.bat`:
-  installs Claude Code commands locally.
+- `scripts/install-codex-skills.sh` / `.bat`: installs Codex skills locally.
+- `scripts/install-codex-prompts.sh` / `.bat`: installs generated Codex slash prompts.
+- `scripts/install-claude-commands.sh` / `.bat`: installs Claude Code commands.
 
 ## Compatibility Rules
 
@@ -35,9 +32,7 @@ validation tools. Keep compatibility with both Claude Code and Codex users.
   marked as Codex-only and do not create a same-named `skills/*.md` file unless
   intentionally adopting the workflow for Claude Code too.
 - Keep tool paths compatible with the documented checkout path:
-  `~/ai-berkshire/tools/...`
-- This `AGENTS.md` is the single instruction file for both Claude Code and
-  Codex behavior (the former `CLAUDE.md` was merged into it).
+  `~/ai-berkshire/tools/...`.
 
 ## Research Quality Rules
 
@@ -48,25 +43,21 @@ validation tools. Keep compatibility with both Claude Code and Codex users.
 - Financial data must come from at least two independent sources when the skill
   requires verification.
 - Use exact arithmetic tools for market cap, valuation, cross-source checks, and
-  scenario analysis:
-  `python3 tools/financial_rigor.py ...`
+  scenario analysis: `python3 tools/financial_rigor.py ...`
 - Use report audit tooling before treating generated research as publishable:
   `python3 tools/report_audit.py ...`
 - Clearly label low-confidence conclusions, incomplete data, and source gaps.
 - This project is for learning and research, not investment advice.
 
-## Editing Rules
+## 验收与收口
 
-- Preserve existing report files unless the task specifically asks to change
-  them.
-- Keep changes scoped to the requested skill, tool, script, or documentation.
-- Before finishing a skill/tool change, run the relevant syntax or generation
-  check. For compatibility changes, run:
-  `python3 scripts/sync-codex-skills.py`
-- To verify generated Codex artifacts are current without rewriting files, run:
-  `python3 scripts/sync-codex-skills.py --check`
-  and, when slash prompts are relevant:
-  `python3 scripts/sync-codex-prompts.py --check`
+- 保留现有报告文件，除非任务明确要求修改。
+- 改动限定在请求的 skill、tool、script 或文档范围内。
+- 改动完成前通过相关检查：
+  - `python3 scripts/sync-codex-skills.py --check`
+  - `python3 scripts/sync-codex-prompts.py --check`（涉及 slash prompts 时）
+  - `python3 tools/reports_index.py --check`（涉及 reports 时）
+- 任一失败：原始报错回喂，最多重试 2 次；仍失败则停止并输出失败摘要。
 
 ---
 
@@ -138,15 +129,15 @@ reports/{公司名}/
 └── 最终报告.md                       — Team Lead 综合报告
 ```
 
-## 投研分析核心原则（最高优先级）
+## 投研分析原则
 
-- **客观、客观、客观**——所有投研分析必须基于事实和数据，严禁主观臆断
-- 严格区分"事实"与"观点"：事实用数据支撑，观点必须明确标注为"观点"或"推测"
-- **不预设立场**：不预设看多或看空，先摆数据、再推逻辑、最后得结论。结论必须从数据中自然推出
-- 禁止使用"我认为"、"我觉得"、"显然"等主观表述，改用"数据显示"、"证据表明"、"根据XX来源"
-- **呈现正反两面**：每个核心判断都必须附带反面论据（"但另一方面..."），让读者自己权衡
-- 对不确定的事情诚实说"不确定"或"数据不足"，不要用推测填充确定性
-- 所有skill（investment-team、investment-research、earnings-review等）在执行时都必须遵守以上原则
+- 分析基于事实和数据，不主观臆断。
+- 区分事实与观点：事实用数据支撑，观点明确标注为"观点"或"推测"。
+- 不预设立场：先摆数据、再推逻辑、最后得结论，结论从数据中推出。
+- 用"数据显示"、"证据表明"、"根据XX来源"，不用"我认为"、"我觉得"、"显然"。
+- 每个核心判断附反面论据，让读者自己权衡。
+- 不确定就写"不确定"或"数据不足"，不用推测填充确定性。
+- 所有 skill（investment-team、investment-research、earnings-review 等）都遵守以上原则。
 
 ## 报告语言与风格
 
@@ -164,22 +155,13 @@ reports/{公司名}/
 - 推送前先 `git pull --rebase origin main`（远程经常有新提交）
 - commit message 用中文，描述清楚改了什么
 - 不要推送中间过程文件（如 data_collection.md），只推最终报告
+- 推送前必须跑 `python3 tools/reports_index.py` 刷新索引，否则 CI 的索引校验会失败
 
 ## 常用命令
 
 ```bash
-# 推送报告到GitHub
-cd ~/ai-berkshire
-python3 tools/reports_index.py          # 先刷新研究索引（必做）
-git add reports/xxx.md reports/README.md reports/index.json README.md
-git commit -m "添加xxx报告"
-git pull --rebase origin main
-git push origin main
-```
-
-```bash
-# 只检查索引是否过期，不写盘（CI 也跑这条）
-python3 tools/reports_index.py --check
+python3 tools/reports_index.py          # 刷新研究索引（必做）
+python3 tools/reports_index.py --check  # 只检查索引是否过期，不写盘（CI 也跑这条）
 ```
 
 ## 注意事项
@@ -188,8 +170,6 @@ python3 tools/reports_index.py --check
 - 货币单位要明确（港币/人民币/美元/新台币），防止混淆
 - PE/ROE等指标用 tools/financial_rigor.py 精确计算
 - 台股数据用 tools/twstock_data.py（FinMind）获取，并按 skills/financial-data.md 台股章节交叉验证
-- 报告写完后主动询问是否推送到GitHub
-- **推送前必须跑 `python3 tools/reports_index.py` 刷新索引**，否则 CI 的索引校验会失败
 - 新报告文件名带 `-YYYYMMDD` 后缀、正文首行写 `# 标题`，索引即可自动识别；
   需要覆盖时在文件头加 YAML front-matter（`title` / `date` / `type`），
   规范见 `reports/_index/README.md`
